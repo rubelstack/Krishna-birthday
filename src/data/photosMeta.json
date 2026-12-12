@@ -1,0 +1,282 @@
+[
+  {
+    "id": "memory-01",
+    "sourceName": "IMG_20261124_170952796_HDR.jpg",
+    "orientation": "landscape",
+    "width": 1400,
+    "height": 1050,
+    "srcWebp800": "/assets/photos/memory-01-800.webp",
+    "srcWebp1400": "/assets/photos/memory-01-1400.webp",
+    "srcJpg": "/assets/photos/memory-01-1200.jpg"
+  },
+  {
+    "id": "memory-02",
+    "sourceName": "IMG_20261124_170954896_HDR.jpg",
+    "orientation": "landscape",
+    "width": 1400,
+    "height": 1050,
+    "srcWebp800": "/assets/photos/memory-02-800.webp",
+    "srcWebp1400": "/assets/photos/memory-02-1400.webp",
+    "srcJpg": "/assets/photos/memory-02-1200.jpg"
+  },
+  {
+    "id": "memory-03",
+    "sourceName": "IMG_20261124_170956700_HDR.jpg",
+    "orientation": "landscape",
+    "width": 1400,
+    "height": 1050,
+    "srcWebp800": "/assets/photos/memory-03-800.webp",
+    "srcWebp1400": "/assets/photos/memory-03-1400.webp",
+    "srcJpg": "/assets/photos/memory-03-1200.jpg"
+  },
+  {
+    "id": "memory-04",
+    "sourceName": "IMG_20261124_170958077_HDR.jpg",
+    "orientation": "landscape",
+    "width": 1400,
+    "height": 1050,
+    "srcWebp800": "/assets/photos/memory-04-800.webp",
+    "srcWebp1400": "/assets/photos/memory-04-1400.webp",
+    "srcJpg": "/assets/photos/memory-04-1200.jpg"
+  },
+  {
+    "id": "memory-05",
+    "sourceName": "IMG_20261124_171029018_HDR.jpg",
+    "orientation": "portrait",
+    "width": 1050,
+    "height": 1400,
+    "srcWebp800": "/assets/photos/memory-05-800.webp",
+    "srcWebp1400": "/assets/photos/memory-05-1400.webp",
+    "srcJpg": "/assets/photos/memory-05-1200.jpg"
+  },
+  {
+    "id": "memory-06",
+    "sourceName": "IMG_20261124_171050381_HDR.jpg",
+    "orientation": "portrait",
+    "width": 1050,
+    "height": 1400,
+    "srcWebp800": "/assets/photos/memory-06-800.webp",
+    "srcWebp1400": "/assets/photos/memory-06-1400.webp",
+    "srcJpg": "/assets/photos/memory-06-1200.jpg"
+  },
+  {
+    "id": "memory-07",
+    "sourceName": "IMG_20261124_171052757_HDR.jpg",
+    "orientation": "portrait",
+    "width": 1050,
+    "height": 1400,
+    "srcWebp800": "/assets/photos/memory-07-800.webp",
+    "srcWebp1400": "/assets/photos/memory-07-1400.webp",
+    "srcJpg": "/assets/photos/memory-07-1200.jpg"
+  },
+  {
+    "id": "memory-08",
+    "sourceName": "IMG_20261124_171102942_HDR.jpg",
+    "orientation": "portrait",
+    "width": 1050,
+    "height": 1400,
+    "srcWebp800": "/assets/photos/memory-08-800.webp",
+    "srcWebp1400": "/assets/photos/memory-08-1400.webp",
+    "srcJpg": "/assets/photos/memory-08-1200.jpg"
+  },
+  {
+    "id": "memory-09",
+    "sourceName": "IMG_20261124_171104819_HDR.jpg",
+    "orientation": "portrait",
+    "width": 1050,
+    "height": 1400,
+    "srcWebp800": "/assets/photos/memory-09-800.webp",
+    "srcWebp1400": "/assets/photos/memory-09-1400.webp",
+    "srcJpg": "/assets/photos/memory-09-1200.jpg"
+  },
+  {
+    "id": "memory-10",
+    "sourceName": "IMG_20261124_171108513_HDR.jpg",
+    "orientation": "portrait",
+    "width": 1050,
+    "height": 1400,
+    "srcWebp800": "/assets/photos/memory-10-800.webp",
+    "srcWebp1400": "/assets/photos/memory-10-1400.webp",
+    "srcJpg": "/assets/photos/memory-10-1200.jpg"
+  },
+  {
+    "id": "memory-11",
+    "sourceName": "IMG_20261124_171110886_HDR.jpg",
+    "orientation": "portrait",
+    "width": 1050,
+    "height": 1400,
+    "srcWebp800": "/assets/photos/memory-11-800.webp",
+    "srcWebp1400": "/assets/photos/memory-11-1400.webp",
+    "srcJpg": "/assets/photos/memory-11-1200.jpg"
+  },
+  {
+    "id": "memory-12",
+    "sourceName": "IMG_20261124_171202337_HDR.jpg",
+    "orientation": "portrait",
+    "width": 1050,
+    "height": 1400,
+    "srcWebp800": "/assets/photos/memory-12-800.webp",
+    "srcWebp1400": "/assets/photos/memory-12-1400.webp",
+    "srcJpg": "/assets/photos/memory-12-1200.jpg"
+  },
+  {
+    "id": "memory-13",
+    "sourceName": "IMG_20261124_171204308_HDR.jpg",
+    "orientation": "portrait",
+    "width": 1050,
+    "height": 1400,
+    "srcWebp800": "/assets/photos/memory-13-800.webp",
+    "srcWebp1400": "/assets/photos/memory-13-1400.webp",
+    "srcJpg": "/assets/photos/memory-13-1200.jpg"
+  },
+  {
+    "id": "memory-14",
+    "sourceName": "IMG_20261124_171206022_HDR.jpg",
+    "orientation": "portrait",
+    "width": 1050,
+    "height": 1400,
+    "srcWebp800": "/assets/photos/memory-14-800.webp",
+    "srcWebp1400": "/assets/photos/memory-14-1400.webp",
+    "srcJpg": "/assets/photos/memory-14-1200.jpg"
+  },
+  {
+    "id": "memory-15",
+    "sourceName": "IMG_20261124_171207327_HDR.jpg",
+    "orientation": "portrait",
+    "width": 1050,
+    "height": 1400,
+    "srcWebp800": "/assets/photos/memory-15-800.webp",
+    "srcWebp1400": "/assets/photos/memory-15-1400.webp",
+    "srcJpg": "/assets/photos/memory-15-1200.jpg"
+  },
+  {
+    "id": "memory-16",
+    "sourceName": "IMG_20261124_171220796_HDR.jpg",
+    "orientation": "portrait",
+    "width": 1050,
+    "height": 1400,
+    "srcWebp800": "/assets/photos/memory-16-800.webp",
+    "srcWebp1400": "/assets/photos/memory-16-1400.webp",
+    "srcJpg": "/assets/photos/memory-16-1200.jpg"
+  },
+  {
+    "id": "memory-17",
+    "sourceName": "IMG_20261124_171223809_HDR.jpg",
+    "orientation": "portrait",
+    "width": 1050,
+    "height": 1400,
+    "srcWebp800": "/assets/photos/memory-17-800.webp",
+    "srcWebp1400": "/assets/photos/memory-17-1400.webp",
+    "srcJpg": "/assets/photos/memory-17-1200.jpg"
+  },
+  {
+    "id": "memory-18",
+    "sourceName": "IMG_20261124_171225307_HDR.jpg",
+    "orientation": "portrait",
+    "width": 1050,
+    "height": 1400,
+    "srcWebp800": "/assets/photos/memory-18-800.webp",
+    "srcWebp1400": "/assets/photos/memory-18-1400.webp",
+    "srcJpg": "/assets/photos/memory-18-1200.jpg"
+  },
+  {
+    "id": "memory-19",
+    "sourceName": "IMG_20261124_171243910_HDR_PORTRAIT.jpg",
+    "orientation": "portrait",
+    "width": 1050,
+    "height": 1400,
+    "srcWebp800": "/assets/photos/memory-19-800.webp",
+    "srcWebp1400": "/assets/photos/memory-19-1400.webp",
+    "srcJpg": "/assets/photos/memory-19-1200.jpg"
+  },
+  {
+    "id": "memory-20",
+    "sourceName": "IMG_20261124_171245352_HDR_PORTRAIT.jpg",
+    "orientation": "portrait",
+    "width": 1050,
+    "height": 1400,
+    "srcWebp800": "/assets/photos/memory-20-800.webp",
+    "srcWebp1400": "/assets/photos/memory-20-1400.webp",
+    "srcJpg": "/assets/photos/memory-20-1200.jpg"
+  },
+  {
+    "id": "memory-21",
+    "sourceName": "IMG_20261124_171325395_HDR_PORTRAIT.jpg",
+    "orientation": "portrait",
+    "width": 1050,
+    "height": 1400,
+    "srcWebp800": "/assets/photos/memory-21-800.webp",
+    "srcWebp1400": "/assets/photos/memory-21-1400.webp",
+    "srcJpg": "/assets/photos/memory-21-1200.jpg"
+  },
+  {
+    "id": "memory-22",
+    "sourceName": "IMG_20261124_171327162_HDR_PORTRAIT.jpg",
+    "orientation": "portrait",
+    "width": 1050,
+    "height": 1400,
+    "srcWebp800": "/assets/photos/memory-22-800.webp",
+    "srcWebp1400": "/assets/photos/memory-22-1400.webp",
+    "srcJpg": "/assets/photos/memory-22-1200.jpg"
+  },
+  {
+    "id": "memory-23",
+    "sourceName": "IMG_20261124_171328620_HDR_PORTRAIT.jpg",
+    "orientation": "portrait",
+    "width": 1050,
+    "height": 1400,
+    "srcWebp800": "/assets/photos/memory-23-800.webp",
+    "srcWebp1400": "/assets/photos/memory-23-1400.webp",
+    "srcJpg": "/assets/photos/memory-23-1200.jpg"
+  },
+  {
+    "id": "memory-24",
+    "sourceName": "IMG_20261124_171416838_HDR_PORTRAIT.jpg",
+    "orientation": "portrait",
+    "width": 1050,
+    "height": 1400,
+    "srcWebp800": "/assets/photos/memory-24-800.webp",
+    "srcWebp1400": "/assets/photos/memory-24-1400.webp",
+    "srcJpg": "/assets/photos/memory-24-1200.jpg"
+  },
+  {
+    "id": "memory-25",
+    "sourceName": "IMG_20261124_171418369_HDR_PORTRAIT.jpg",
+    "orientation": "portrait",
+    "width": 1050,
+    "height": 1400,
+    "srcWebp800": "/assets/photos/memory-25-800.webp",
+    "srcWebp1400": "/assets/photos/memory-25-1400.webp",
+    "srcJpg": "/assets/photos/memory-25-1200.jpg"
+  },
+  {
+    "id": "memory-26",
+    "sourceName": "IMG_20261124_171421529_HDR.jpg",
+    "orientation": "portrait",
+    "width": 1050,
+    "height": 1400,
+    "srcWebp800": "/assets/photos/memory-26-800.webp",
+    "srcWebp1400": "/assets/photos/memory-26-1400.webp",
+    "srcJpg": "/assets/photos/memory-26-1200.jpg"
+  },
+  {
+    "id": "memory-27",
+    "sourceName": "IMG_20261124_171424435_HDR_PORTRAIT.jpg",
+    "orientation": "portrait",
+    "width": 1050,
+    "height": 1400,
+    "srcWebp800": "/assets/photos/memory-27-800.webp",
+    "srcWebp1400": "/assets/photos/memory-27-1400.webp",
+    "srcJpg": "/assets/photos/memory-27-1200.jpg"
+  },
+  {
+    "id": "memory-28",
+    "sourceName": "IMG_20261124_171425725_HDR_PORTRAIT.jpg",
+    "orientation": "portrait",
+    "width": 1050,
+    "height": 1400,
+    "srcWebp800": "/assets/photos/memory-28-800.webp",
+    "srcWebp1400": "/assets/photos/memory-28-1400.webp",
+    "srcJpg": "/assets/photos/memory-28-1200.jpg"
+  }
+]
