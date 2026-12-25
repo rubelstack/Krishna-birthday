@@ -405,6 +405,142 @@ html[data-ambient-paused] .sway-gentle-alt {
   outline-offset: 3px;
 }
 
+/* ==========================================================================
+   POST-INTRO COUNTDOWN TO 23 FEBRUARY
+   ========================================================================== */
+.section-countdown {
+  position: relative;
+  min-block-size: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: clamp(4rem, 3rem + 3vw, 5.5rem) 1.25rem clamp(3rem, 2.5rem + 2vw, 4.5rem);
+  background:
+    radial-gradient(circle at 50% 42%, rgb(252 248 240 / 0.94) 0%, rgb(237 226 206 / 0.78) 62%, rgb(224 211 186 / 0.56) 100%);
+  overflow: hidden;
+}
+
+.countdown-botanicals {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.countdown-flora {
+  position: absolute;
+  width: clamp(130px, 16vw, 220px);
+  opacity: 0.48;
+}
+
+.countdown-flora--left {
+  left: -14px;
+  bottom: 4%;
+}
+
+.countdown-flora--right {
+  right: -12px;
+  top: 10%;
+}
+
+.countdown-butterfly {
+  position: absolute;
+  width: clamp(50px, 7vw, 76px);
+  opacity: 0.9;
+}
+
+.countdown-butterfly--blue {
+  top: 14%;
+  left: 10%;
+  transform: rotate(-14deg);
+}
+
+.countdown-butterfly--orange {
+  bottom: 14%;
+  right: 10%;
+  transform: rotate(14deg);
+}
+
+.countdown-folio-card {
+  position: relative;
+  z-index: 2;
+  width: min(720px, 100%);
+  padding: clamp(2rem, 1.4rem + 2.5vw, 3.6rem) clamp(1.25rem, 1rem + 2vw, 3rem);
+  text-align: center;
+  border-radius: 14px;
+  border: 1px solid rgb(128 102 78 / 0.34);
+  background: linear-gradient(175deg, rgb(251 247 239 / 0.95) 0%, rgb(241 231 212 / 0.94) 100%);
+  box-shadow: var(--paper-shadow);
+  display: grid;
+  justify-items: center;
+  gap: 1.15rem;
+}
+
+.countdown-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 1.4rem + 2.6vw, 3.5rem);
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--charcoal);
+  text-wrap: balance;
+}
+
+.countdown-target-date {
+  margin: -0.35rem 0 0.25rem;
+  font-family: var(--font-hand);
+  font-size: clamp(1.45rem, 1.2rem + 0.8vw, 1.9rem);
+  color: var(--vintage-brown);
+}
+
+.countdown-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.65rem, 1.5vw, 1.15rem);
+  margin-block: 0.4rem;
+}
+
+.countdown-unit-card {
+  padding: clamp(0.9rem, 2vw, 1.35rem) 0.5rem;
+  border-radius: 8px;
+  border: 1px solid rgb(128 102 78 / 0.26);
+  background: linear-gradient(180deg, #fcf9f2 0%, #f1e6d2 100%);
+  box-shadow: 0 8px 18px rgb(53 51 46 / 0.08);
+  display: grid;
+  gap: 0.2rem;
+}
+
+.countdown-number {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.3rem + 2.4vw, 3.2rem);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--midnight);
+}
+
+.countdown-label {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--olive);
+}
+
+.countdown-poetic-note {
+  margin: 0.25rem 0 0.65rem;
+  max-width: 48ch;
+  font-style: italic;
+  color: var(--ink-muted);
+  text-wrap: pretty;
+}
+
+@media (max-width: 560px) {
+  .countdown-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .ambient-motion-btn {
   display: inline-flex;
   align-items: center;

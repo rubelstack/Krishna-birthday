@@ -1,6 +1,7 @@
 import './styles/journal.css';
 import { createAmbientPetals } from './components/AmbientPetals';
 import { createAdmireNotes } from './components/AdmireNotes';
+import { createBirthdayCountdown } from './components/BirthdayCountdown';
 import { createBirthdayLetter } from './components/BirthdayLetter';
 import { createDroneShowIntro } from './components/DroneShowIntro';
 import { createEntranceWindow } from './components/EntranceWindow';
@@ -58,6 +59,10 @@ function mountJournal(): void {
     el.scrollIntoView({ behavior, block: 'start' });
   };
 
+  const countdown = createBirthdayCountdown(() => {
+    scrollToTarget('#entrance');
+  });
+
   const entrance = createEntranceWindow(() => {
     const delay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 40 : 280;
     setTimeout(() => {
@@ -70,7 +75,7 @@ function mountJournal(): void {
   const timeline = createStoryTimeline(lightbox);
   const admire = createAdmireNotes();
   const music = createMusicCorner();
-  const finale = createFinalBouquet(() => scrollToTarget('#entrance'));
+  const finale = createFinalBouquet(() => scrollToTarget('#feb23-countdown'));
 
   main.append(letter, gallery, timeline, admire, music);
 
@@ -83,8 +88,8 @@ function mountJournal(): void {
 
   const droneIntro = createDroneShowIntro(() => {
     setBackgroundInert(false);
-    entrance.tabIndex = -1;
-    entrance.focus({ preventScroll: true });
+    countdown.tabIndex = -1;
+    countdown.focus({ preventScroll: true });
   });
 
   const { overlay, motionControl } = createAmbientPetals(() => {
@@ -93,7 +98,7 @@ function mountJournal(): void {
     droneIntro.play();
   });
 
-  pageShell.append(overlay, motionControl, entrance, main, finale, lightbox.element);
+  pageShell.append(overlay, motionControl, countdown, entrance, main, finale, lightbox.element);
   root.append(pageShell, droneIntro.element);
 
   // Start the opening drone show automatically on visit / open / refresh

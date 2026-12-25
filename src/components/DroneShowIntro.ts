@@ -2,16 +2,28 @@ import dronePortraitPoints from '../data/dronePortraitPoints.json';
 import roseHandPoints from '../data/roseHandPoints.json';
 import { canTransitionDisplay } from '../utils/transitions';
 
-type LedKind = 'red' | 'mint' | 'ivory' | 'gold' | 'coral';
-type RawDronePoint = [number, number, LedKind];
+type RoseLedKind = 'red' | 'mint' | 'ivory' | 'gold';
+type RawRosePoint = [number, number, RoseLedKind];
+// [nx, ny, paletteId: 0..6]
+type RawPortraitPoint = [number, number, number];
+
+type SpriteKey =
+  | 'red'
+  | 'mint'
+  | 'ivory'
+  | 'gold'
+  | 'skinLight'
+  | 'skinMid'
+  | 'terracotta'
+  | 'hairIndigo';
 
 interface DroneParticle {
   tx: number;
   ty: number;
-  targetKind: LedKind;
+  targetSprite: SpriteKey;
   rx: number;
   ry: number;
-  roseKind: LedKind;
+  roseSprite: SpriteKey;
   startX: number;
   startY: number;
   delay: number;
@@ -49,6 +61,16 @@ export interface DroneShowController {
   skip: () => void;
 }
 
+const PORTRAIT_PALETTE: SpriteKey[] = [
+  'skinLight',   // 0: warm skin highlight
+  'skinMid',     // 1: warm skin tone / shadow
+  'ivory',       // 2: white dupatta & embroidery
+  'terracotta',  // 3: terracotta orange kameez
+  'red',         // 4: crimson rose bouquet
+  'mint',        // 5: sage stems & leaves
+  'hairIndigo',  // 6: moonlight indigo-silver hair
+];
+
 const easeInOutCubic = (t: number): number =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
@@ -57,11 +79,11 @@ const easeOutCubic = (t: number): number => 1 - Math.pow(1 - t, 3);
 const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 /**
- * Pre-bake realistic optical LED glow sprites (white-hot core + colored atmospheric halo)
- * so additive ('lighter') rendering stays 60fps smooth on mobile and desktop.
+ * Pre-bake realistic optical LED glow sprites (bright pinpoint center + soft colored halo)
+ * so thousands of additive ('lighter') drones render smoothly at 60fps.
  */
-function createLedSprite(rgb: string): HTMLCanvasElement {
-  const size = 40;
+function createLedSprite(rgb: string, coreAlpha: number, haloAlpha: number): HTMLCanvasElement {
+  const size = 32;
   const c = document.createElement('canvas');
   c.width = size;
   c.height = size;
@@ -69,9 +91,9 @@ function createLedSprite(rgb: string): HTMLCanvasElement {
   const half = size * 0.5;
 
   const grad = g.createRadialGradient(half, half, 0, half, half, half);
-  grad.addColorStop(0, 'rgba(255, 250, 242, 0.98)');
-  grad.addColorStop(0.14, `rgba(${rgb}, 0.88)`);
-  grad.addColorStop(0.42, `rgba(${rgb}, 0.28)`);
+  grad.addColorStop(0, `rgba(255, 249, 240, ${coreAlpha})`);
+  grad.addColorStop(0.16, `rgba(${rgb}, ${Math.min(1, haloAlpha * 2.5)})`);
+  grad.addColorStop(0.45, `rgba(${rgb}, ${haloAlpha})`);
   grad.addColorStop(1, `rgba(${rgb}, 0)`);
   g.fillStyle = grad;
   g.fillRect(0, 0, size, size);
@@ -102,28 +124,31 @@ export function createDroneShowIntro(onComplete: () => void): DroneShowControlle
   const titleEl = overlay.querySelector<HTMLElement>('.drone-krishna-title')!;
   const skipBtn = overlay.querySelector<HTMLButtonElement>('.drone-skip-btn')!;
 
-  const ledSprites: Record<LedKind, HTMLCanvasElement> = {
-    red: createLedSprite('255, 52, 48'),
-    mint: createLedSprite('180, 238, 195'),
-    ivory: createLedSprite('255, 240, 214'),
-    gold: createLedSprite('246, 202, 128'),
-    coral: createLedSprite('240, 128, 108'),
+  const ledSprites: Record<SpriteKey, HTMLCanvasElement> = {
+    red: createLedSprite('255, 52, 62', 0.92, 0.24),
+    mint: createLedSprite('162, 224, 168', 0.88, 0.22),
+    ivory: createLedSprite('252, 242, 226', 0.86, 0.2),
+    gold: createLedSprite('246, 204, 130', 0.9, 0.24),
+    skinLight: createLedSprite('250, 194, 162', 0.85, 0.22),
+    skinMid: createLedSprite('220, 148, 118', 0.82, 0.2),
+    terracotta: createLedSprite('238, 108, 72', 0.86, 0.22),
+    hairIndigo: createLedSprite('122, 140, 188', 0.78, 0.18),
   };
 
-  const portraitPts = dronePortraitPoints as RawDronePoint[];
-  const rosePts = roseHandPoints as RawDronePoint[];
-  const total = Math.max(portraitPts.length, rosePts.length);
+  const portraitPts = dronePortraitPoints as RawPortraitPoint[];
+  const rosePts = roseHandPoints as RawRosePoint[];
+  const total = portraitPts.length;
 
-  const particles: DroneParticle[] = Array.from({ length: total }, (_, idx) => {
-    const [tx, ty, targetKind] = portraitPts[idx % portraitPts.length];
+  const particles: DroneParticle[] = portraitPts.map(([tx, ty, paletteId], idx) => {
     const [rx, ry, roseKind] = rosePts[idx % rosePts.length];
+    const targetSprite = PORTRAIT_PALETTE[paletteId] ?? 'ivory';
     return {
       tx,
       ty,
-      targetKind,
+      targetSprite,
       rx,
       ry,
-      roseKind,
+      roseSprite: roseKind,
       startX: ((idx * 97) % 100) / 100 - 0.5,
       startY: 0.56 + ((idx * 53) % 24) / 100,
       delay: ((idx * 29) % 100) / 420,
@@ -141,10 +166,10 @@ export function createDroneShowIntro(onComplete: () => void): DroneShowControlle
 
   const firecrackerPalette = ['#f4d59a', '#faf5eb', '#e8b4a8', '#e39a76'];
   const firecrackers: FirecrackerShell[] = [
-    { launchAt: 4.1, burstAt: 4.55, side: -1, targetY: 0.27, radius: 1.0, sparks: [] },
-    { launchAt: 4.7, burstAt: 5.15, side: 1, targetY: 0.24, radius: 1.08, sparks: [] },
-    { launchAt: 5.4, burstAt: 5.82, side: -1, targetY: 0.38, radius: 0.86, sparks: [] },
-    { launchAt: 5.9, burstAt: 6.32, side: 1, targetY: 0.36, radius: 0.92, sparks: [] },
+    { launchAt: 4.2, burstAt: 4.65, side: -1, targetY: 0.27, radius: 1.0, sparks: [] },
+    { launchAt: 4.8, burstAt: 5.25, side: 1, targetY: 0.24, radius: 1.08, sparks: [] },
+    { launchAt: 5.5, burstAt: 5.92, side: -1, targetY: 0.38, radius: 0.86, sparks: [] },
+    { launchAt: 6.0, burstAt: 6.42, side: 1, targetY: 0.36, radius: 0.92, sparks: [] },
   ].map((shell, sIdx) => ({
     ...shell,
     side: shell.side as -1 | 1,
@@ -156,13 +181,6 @@ export function createDroneShowIntro(onComplete: () => void): DroneShowControlle
       twinkle: k * 0.8 + sIdx,
     })),
   }));
-
-  const portraitImg = new Image();
-  portraitImg.src = '/assets/photos/krishna-v2.webp';
-  let portraitReady = false;
-  portraitImg.onload = () => {
-    portraitReady = true;
-  };
 
   let rafId = 0;
   let startTime = 0;
@@ -218,7 +236,6 @@ export function createDroneShowIntro(onComplete: () => void): DroneShowControlle
   }
 
   function drawHorizon(): void {
-    // Subtle dark mountain/tree-line horizon at bottom for natural night-sky depth
     const baseY = height * 0.93;
     ctx.fillStyle = '#070b14';
     ctx.beginPath();
@@ -319,7 +336,6 @@ export function createDroneShowIntro(onComplete: () => void): DroneShowControlle
     const elapsed = (now - startTime) / 1000;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // 1. Deep realistic midnight sky gradient
     const skyGrad = ctx.createRadialGradient(
       width * 0.5,
       height * 0.42,
@@ -334,7 +350,6 @@ export function createDroneShowIntro(onComplete: () => void): DroneShowControlle
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, width, height);
 
-    // 2. Subtle natural night stars
     for (const s of stars) {
       const alpha = reduced
         ? 0.28
@@ -349,11 +364,11 @@ export function createDroneShowIntro(onComplete: () => void): DroneShowControlle
     const centerY = height * 0.45;
     const scaleBox = Math.min(width * 0.88, height * 0.72, 560);
 
-    // 0.0 - 2.45s: Glowing LED drones rise from the horizon into rosedrone + offering hand
-    // 2.45 - 4.65s: Drones sweep into Krishna's glowing silhouette as her portrait illuminates
-    // 4.65 - 7.2s : Realistic radiant Krishna + sky firecrackers + "Happy Birthday, Krishna"
-    // 7.2 - 8.4s : Drones drift gently upward into twilight as page opens
-    const totalDuration = reduced ? 3.2 : 8.4;
+    // 0.0 - 2.45s: Pure LED drones rise from horizon into offering hand + rosedrone
+    // 2.45 - 4.75s: Drones fly across the sky to form Krishna's portrait purely from LEDs
+    // 4.75 - 7.35s: Pure-drone Krishna + sky firecrackers + "Happy Birthday, Krishna"
+    // 7.35 - 8.5s : Drones rise upward into twilight, revealing the 23 February countdown
+    const totalDuration = reduced ? 3.2 : 8.5;
     if (elapsed >= totalDuration) {
       finishIntro();
       return;
@@ -361,50 +376,13 @@ export function createDroneShowIntro(onComplete: () => void): DroneShowControlle
 
     drawFirecrackers(elapsed, reduced, centerX, scaleBox);
 
-    const nameVisible = reduced || elapsed >= 4.05;
+    const nameVisible = reduced || elapsed >= 4.2;
     titleEl.classList.toggle('is-shown', nameVisible);
 
-    // Soft moonlight radial halo behind Krishna so her figure sits naturally in night air
-    const portraitAlpha = reduced
-      ? clamp01(elapsed / 0.7) * (1 - clamp01((elapsed - 2.5) / 0.7))
-      : clamp01((elapsed - 3.7) / 1.15) * (1 - clamp01((elapsed - 7.15) / 0.9));
-
-    if (portraitReady && portraitAlpha > 0.01) {
-      ctx.save();
-      const aura = ctx.createRadialGradient(
-        centerX,
-        centerY,
-        scaleBox * 0.08,
-        centerX,
-        centerY,
-        scaleBox * 0.56
-      );
-      aura.addColorStop(0, `rgba(244, 213, 154, ${(portraitAlpha * 0.16).toFixed(3)})`);
-      aura.addColorStop(0.55, `rgba(198, 155, 145, ${(portraitAlpha * 0.08).toFixed(3)})`);
-      aura.addColorStop(1, 'rgba(14, 22, 36, 0)');
-      ctx.fillStyle = aura;
-      ctx.fillRect(
-        centerX - scaleBox * 0.6,
-        centerY - scaleBox * 0.6,
-        scaleBox * 1.2,
-        scaleBox * 1.2
-      );
-
-      ctx.globalAlpha = portraitAlpha * 0.94;
-      ctx.drawImage(
-        portraitImg,
-        centerX - scaleBox * 0.5,
-        centerY - scaleBox * 0.5,
-        scaleBox,
-        scaleBox
-      );
-      ctx.restore();
-    }
-
-    // 3. Draw luminous optical-glow drones with additive blending ('lighter')
+    // Pure sky-drone LED rendering with additive ('lighter') optical bloom — zero pasted image
     const launchT = reduced ? 1 : easeOutCubic(clamp01(elapsed / 1.15));
     const offerT = reduced ? 1 : easeInOutCubic(clamp01((elapsed - 0.9) / 1.35));
-    const scatterT = reduced ? 0 : easeInOutCubic(clamp01((elapsed - 7.15) / 1.25));
+    const scatterT = reduced ? 0 : easeInOutCubic(clamp01((elapsed - 7.3) / 1.2));
 
     const offerScale = 0.95 + offerT * 0.08;
     const offerShiftX = offerT * 0.015 * scaleBox;
@@ -413,8 +391,8 @@ export function createDroneShowIntro(onComplete: () => void): DroneShowControlle
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
 
-    const spriteSize = width < 520 ? 11 : 14;
-    const halfSprite = spriteSize * 0.5;
+    const roseSpriteSize = width < 520 ? 10 : 12.5;
+    const portraitSpriteSize = width < 520 ? 6.5 : 8.5;
 
     for (let i = 0; i < total; i++) {
       const p = particles[i];
@@ -439,22 +417,32 @@ export function createDroneShowIntro(onComplete: () => void): DroneShowControlle
 
       if (!reduced && (morphT > 0.85 || (launchT > 0.85 && morphT < 0.2))) {
         const settle = morphT > 0.85 ? (morphT - 0.85) * 6.5 : (launchT - 0.85) * 3.5;
-        x += Math.sin(elapsed * 2.0 + p.twinklePhase) * 0.55 * settle;
-        y += Math.cos(elapsed * 1.7 + p.twinklePhase) * 0.55 * settle;
+        x += Math.sin(elapsed * 2.0 + p.twinklePhase) * 0.5 * settle;
+        y += Math.cos(elapsed * 1.7 + p.twinklePhase) * 0.5 * settle;
       }
 
-      // Slightly soften drone intensity once Krishna's realistic portrait is illuminated so she shines clearly
-      let alpha = 0.86 - portraitAlpha * 0.36;
+      // Note: during Phase 1 (rose+hand), draw only the first 974 distinct rose+hand LEDs at full glow
+      // so overlapping duplicate copies don't over-brighten the rose; during Phase 2, all 2,959 drones spread into Krishna!
+      const isRosePhase = morphT < 0.25 && !reduced;
+      if (isRosePhase && i >= rosePts.length) {
+        continue;
+      }
+
+      let baseAlpha = isRosePhase ? 0.85 : 0.72;
       if (scatterT > 0) {
         y -= scatterT * (95 + (i % 7) * 24);
         x += Math.sin(p.twinklePhase + scatterT * 3) * 16 * scatterT;
-        alpha = (1 - scatterT) * 0.8;
+        baseAlpha *= 1 - scatterT;
       }
 
-      const kind = morphT < 0.3 && !reduced ? p.roseKind : p.targetKind;
+      const spriteKey = isRosePhase ? p.roseSprite : p.targetSprite;
+      const sSize =
+        roseSpriteSize + (portraitSpriteSize - roseSpriteSize) * morphT;
+      const halfS = sSize * 0.5;
       const twinkle = 0.82 + 0.18 * Math.sin(elapsed * 3.4 + p.twinklePhase);
-      ctx.globalAlpha = clamp01(alpha * twinkle);
-      ctx.drawImage(ledSprites[kind], x - halfSprite, y - halfSprite, spriteSize, spriteSize);
+
+      ctx.globalAlpha = clamp01(baseAlpha * twinkle);
+      ctx.drawImage(ledSprites[spriteKey], x - halfS, y - halfS, sSize, sSize);
     }
 
     ctx.restore();
