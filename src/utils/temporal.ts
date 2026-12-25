@@ -24,14 +24,13 @@ export async function ensureTemporal(): Promise<void> {
 }
 
 export interface Feb23CountdownState {
+  isUnlocked: boolean;
   isBirthdayToday: boolean;
-  targetYear: number;
   days: number;
   hours: number;
   minutes: number;
   seconds: number;
   formattedAccessible: string;
-  isoDuration: string;
   targetDateDisplay: string;
 }
 
@@ -41,43 +40,36 @@ export function computeFeb23Countdown(): Feb23CountdownState {
   const now = Temporal.Now.zonedDateTimeISO(tz);
   const today = now.toPlainDate();
 
+  const unlockPlainDate = Temporal.PlainDate.from('2027-02-23');
   const feb23MonthDay = Temporal.PlainMonthDay.from({
     month: 2,
     day: 23,
     calendar: 'iso8601',
   });
 
-  const isBirthdayToday = feb23MonthDay.equals(today.toPlainMonthDay());
-  const thisYearFeb23 = feb23MonthDay.toPlainDate({ year: today.year });
-  const targetYear =
-    Temporal.PlainDate.compare(today, thisYearFeb23) < 0 ? today.year : today.year + 1;
-
-  const targetPlainDate = feb23MonthDay.toPlainDate({ year: targetYear });
-  const targetMidnight = targetPlainDate
+  const targetMidnight = unlockPlainDate
     .toPlainDateTime(Temporal.PlainTime.from('00:00:00'))
     .toZonedDateTime(tz);
 
-  const targetDateDisplay = targetPlainDate.toLocaleString('en-US', {
+  const isUnlocked = Temporal.ZonedDateTime.compare(now, targetMidnight) >= 0;
+  const isBirthdayToday = feb23MonthDay.equals(today.toPlainMonthDay());
+
+  const targetDateDisplay = unlockPlainDate.toLocaleString('en-US', {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
   });
 
-  if (isBirthdayToday) {
+  if (isUnlocked) {
     return {
-      isBirthdayToday: true,
-      targetYear: today.year,
+      isUnlocked: true,
+      isBirthdayToday,
       days: 0,
       hours: 0,
       minutes: 0,
       seconds: 0,
-      formattedAccessible: 'Today is 23 February — Happy Birthday, Krishna!',
-      isoDuration: 'PT0S',
-      targetDateDisplay: today.toLocaleString('en-US', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      }),
+      formattedAccessible: 'Happy Birthday, Krishna! Your little world is now open.',
+      targetDateDisplay,
     };
   }
 
@@ -92,14 +84,13 @@ export function computeFeb23Countdown(): Feb23CountdownState {
       : `${remaining.days} days, ${remaining.hours} hours, ${remaining.minutes} minutes, ${remaining.seconds} seconds`;
 
   return {
+    isUnlocked: false,
     isBirthdayToday: false,
-    targetYear,
     days: remaining.days,
     hours: remaining.hours,
     minutes: remaining.minutes,
     seconds: remaining.seconds,
     formattedAccessible,
-    isoDuration: remaining.toString(),
     targetDateDisplay,
   };
 }

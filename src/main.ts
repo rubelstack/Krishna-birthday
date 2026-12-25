@@ -46,11 +46,8 @@ function mountJournal(): void {
   const root = document.getElementById('app');
   if (!root) return;
 
-  const lightbox = createLightboxDialog();
-
-  const main = document.createElement('main');
-  main.id = 'main-journal';
-  main.tabIndex = -1;
+  const pageShell = document.createElement('div');
+  pageShell.className = 'journal-page-shell';
 
   const scrollToTarget = (selector: string): void => {
     const el = document.querySelector<HTMLElement>(selector);
@@ -59,28 +56,41 @@ function mountJournal(): void {
     el.scrollIntoView({ behavior, block: 'start' });
   };
 
-  const countdown = createBirthdayCountdown(() => {
+  let birthdayWorldMounted = false;
+
+  // Strictly lock & withhold all birthday sections until 23 February arrives
+  const mountBirthdayWorld = (): void => {
+    if (birthdayWorldMounted) return;
+    birthdayWorldMounted = true;
+
+    const lightbox = createLightboxDialog();
+
+    const main = document.createElement('main');
+    main.id = 'main-journal';
+    main.tabIndex = -1;
+
+    const entrance = createEntranceWindow(() => {
+      const delay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 40 : 280;
+      setTimeout(() => {
+        scrollToTarget('#birthday-letter');
+      }, delay);
+    });
+
+    const letter = createBirthdayLetter();
+    const gallery = createMemoryGarden(lightbox);
+    const timeline = createStoryTimeline(lightbox);
+    const admire = createAdmireNotes();
+    const music = createMusicCorner();
+    const finale = createFinalBouquet(() => scrollToTarget('#feb23-countdown'));
+
+    main.append(letter, gallery, timeline, admire, music);
+    pageShell.append(entrance, main, finale, lightbox.element);
+    initScrollReveals();
+  };
+
+  const countdown = createBirthdayCountdown(mountBirthdayWorld, () => {
     scrollToTarget('#entrance');
   });
-
-  const entrance = createEntranceWindow(() => {
-    const delay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 40 : 280;
-    setTimeout(() => {
-      scrollToTarget('#birthday-letter');
-    }, delay);
-  });
-
-  const letter = createBirthdayLetter();
-  const gallery = createMemoryGarden(lightbox);
-  const timeline = createStoryTimeline(lightbox);
-  const admire = createAdmireNotes();
-  const music = createMusicCorner();
-  const finale = createFinalBouquet(() => scrollToTarget('#feb23-countdown'));
-
-  main.append(letter, gallery, timeline, admire, music);
-
-  const pageShell = document.createElement('div');
-  pageShell.className = 'journal-page-shell';
 
   const setBackgroundInert = (isInert: boolean): void => {
     pageShell.inert = isInert;
@@ -98,14 +108,12 @@ function mountJournal(): void {
     droneIntro.play();
   });
 
-  pageShell.append(overlay, motionControl, countdown, entrance, main, finale, lightbox.element);
+  pageShell.append(overlay, motionControl, countdown);
   root.append(pageShell, droneIntro.element);
 
   // Start the opening drone show automatically on visit / open / refresh
   setBackgroundInert(true);
   droneIntro.play();
-
-  initScrollReveals();
 }
 
 mountJournal();
