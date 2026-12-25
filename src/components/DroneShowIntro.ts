@@ -162,6 +162,36 @@ export function createDroneShowIntro(onComplete: () => void): DroneShowControlle
   let height = 0;
   let dpr = 1;
 
+  // Offscreen HiDPI drone mosaic buffer built directly from the 22k sampled drone coordinates
+  // so settled rendering runs at locked 60fps on any device without pasting any photo!
+  const portraitBuffer = document.createElement('canvas');
+  let bufferScaleBox = 0;
+
+  function buildPortraitBuffer(scaleBox: number): void {
+    const size = Math.max(1, Math.round(scaleBox * dpr));
+    if (portraitBuffer.width === size && Math.abs(bufferScaleBox - scaleBox) < 1) return;
+    bufferScaleBox = scaleBox;
+    portraitBuffer.width = size;
+    portraitBuffer.height = size;
+    const bg = portraitBuffer.getContext('2d')!;
+    bg.setTransform(dpr, 0, 0, dpr, 0, 0);
+    bg.clearRect(0, 0, scaleBox, scaleBox);
+
+    const halfBox = scaleBox * 0.5;
+    const faceDot = width < 520 ? 1.55 : 1.95;
+    const bodyDot = width < 520 ? 1.75 : 2.15;
+
+    for (let i = 0; i < total; i++) {
+      const p = particles[i];
+      const dSize = p.layer === 2 ? faceDot : bodyDot;
+      const halfD = dSize * 0.5;
+      const x = halfBox + p.tx * scaleBox;
+      const y = halfBox + p.ty * scaleBox;
+      bg.fillStyle = p.color;
+      bg.fillRect(x - halfD, y - halfD, dSize, dSize);
+    }
+  }
+
   function resizeCanvas(): void {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     width = window.innerWidth;
@@ -169,6 +199,8 @@ export function createDroneShowIntro(onComplete: () => void): DroneShowControlle
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const scaleBox = Math.min(width * 0.88, height * 0.72, 560);
+    buildPortraitBuffer(scaleBox);
   }
 
   function finishIntro(): void {
@@ -397,42 +429,55 @@ export function createDroneShowIntro(onComplete: () => void): DroneShowControlle
       ctx.restore();
     }
 
-    // Pass 2 (crisp true-color pinpoint sky-drones): Forms unmistakable 6,200-drone Krishna portrait
-    const portraitVisibility = reduced ? 1 : clamp01((elapsed - 2.7) / 1.2);
-    if (portraitVisibility > 0.01) {
-      for (let i = 0; i < total; i++) {
+    // Pass 2a: Flying transition swarm (stride 4 -> ~5,600 live flying drones streaming from rose to Krishna)
+    const flyingVisibility = reduced ? 0 : clamp01((elapsed - 2.35) / 0.8) * (1 - clamp01((elapsed - 4.35) / 0.55));
+    if (flyingVisibility > 0.01) {
+      for (let i = 0; i < total; i += 4) {
         const p = particles[i];
         const flowerX = centerX + p.rx * scaleBox * offerScale + offerShiftX;
         const flowerY = centerY + p.ry * scaleBox * offerScale + offerShiftY;
         const targetX = centerX + p.tx * scaleBox;
         const targetY = centerY + p.ty * scaleBox;
-        const morphT = reduced
-          ? 1
-          : easeInOutCubic(clamp01((elapsed - (2.45 + p.delay)) / 1.95));
-
-        let x = flowerX + (targetX - flowerX) * morphT;
-        let y = flowerY + (targetY - flowerY) * morphT;
-
-        if (!reduced && morphT > 0.85) {
-          const settle = (morphT - 0.85) * 6.5;
-          x += Math.sin(elapsed * 2.0 + p.twinklePhase) * 0.45 * settle;
-          y += Math.cos(elapsed * 1.7 + p.twinklePhase) * 0.45 * settle;
-        }
-
-        let alpha = portraitVisibility * (0.85 + 0.15 * Math.sin(elapsed * 3.2 + p.twinklePhase));
-        if (scatterT > 0) {
-          y -= scatterT * (95 + (i % 7) * 24);
-          x += Math.sin(p.twinklePhase + scatterT * 3) * 16 * scatterT;
-          alpha *= 1 - scatterT;
-        }
-
+        const morphT = easeInOutCubic(clamp01((elapsed - (2.35 + p.delay)) / 1.9));
+        const x = flowerX + (targetX - flowerX) * morphT;
+        const y = flowerY + (targetY - flowerY) * morphT;
         const dSize = p.layer === 2 ? faceDotSize : bodyDotSize;
         const halfD = dSize * 0.5;
-        ctx.globalAlpha = clamp01(alpha);
+        ctx.globalAlpha = clamp01(flyingVisibility * 0.92);
         ctx.fillStyle = p.color;
         ctx.fillRect(x - halfD, y - halfD, dSize, dSize);
       }
       ctx.globalAlpha = 1;
+    }
+
+    // Pass 2b: Ultra-detailed 22k-drone constellation mosaic + live twinkling highlight drones
+    const settledAlpha = reduced ? 1 : clamp01((elapsed - 3.6) / 0.95);
+    if (settledAlpha > 0.01) {
+      const liftY = scatterT > 0 ? -scatterT * 85 : 0;
+      const fadeOut = scatterT > 0 ? 1 - scatterT : 1;
+      ctx.save();
+      ctx.globalAlpha = clamp01(settledAlpha * fadeOut);
+      ctx.drawImage(
+        portraitBuffer,
+        centerX - scaleBox * 0.5,
+        centerY - scaleBox * 0.5 + liftY,
+        scaleBox,
+        scaleBox
+      );
+
+      // Live twinkling drones shimmering gently across her settled silhouette
+      if (!reduced) {
+        for (let i = 0; i < total; i += 14) {
+          const p = particles[i];
+          const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(elapsed * 4.2 + p.twinklePhase));
+          const x = centerX + p.tx * scaleBox + Math.sin(elapsed * 1.8 + p.twinklePhase) * 0.5;
+          const y = centerY + p.ty * scaleBox + liftY + Math.cos(elapsed * 1.6 + p.twinklePhase) * 0.5;
+          ctx.globalAlpha = clamp01(settledAlpha * fadeOut * tw * 0.85);
+          ctx.fillStyle = '#fff8ec';
+          ctx.fillRect(x - 0.8, y - 0.8, 1.6, 1.6);
+        }
+      }
+      ctx.restore();
     }
 
     drawHorizon();
