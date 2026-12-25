@@ -362,8 +362,8 @@ export function createDroneShowIntro(onComplete: () => void): DroneShowControlle
 
     const roseSpriteSize = width < 520 ? 10 : 12.5;
     const halfRoseSprite = roseSpriteSize * 0.5;
-    const dotSize = width < 520 ? 1.8 : 2.2;
-    const halfDot = dotSize * 0.5;
+    const faceDotSize = width < 520 ? 1.45 : 1.8;
+    const bodyDotSize = width < 520 ? 1.75 : 2.15;
 
     // Pass 1 (additive glow): Only during rose+hand phase (first 974 distinct LEDs)
     // OR flying transition sparks, so Krishna's 6,200 facial LEDs never white-out!
@@ -426,9 +426,11 @@ export function createDroneShowIntro(onComplete: () => void): DroneShowControlle
           alpha *= 1 - scatterT;
         }
 
+        const dSize = p.layer === 2 ? faceDotSize : bodyDotSize;
+        const halfD = dSize * 0.5;
         ctx.globalAlpha = clamp01(alpha);
         ctx.fillStyle = p.color;
-        ctx.fillRect(x - halfDot, y - halfDot, dotSize, dotSize);
+        ctx.fillRect(x - halfD, y - halfD, dSize, dSize);
       }
       ctx.globalAlpha = 1;
     }
