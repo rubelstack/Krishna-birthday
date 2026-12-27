@@ -1,15 +1,6 @@
 import './styles/journal.css';
 import { createAmbientPetals } from './components/AmbientPetals';
-import { createAdmireNotes } from './components/AdmireNotes';
 import { createBirthdayCountdown } from './components/BirthdayCountdown';
-import { createBirthdayLetter } from './components/BirthdayLetter';
-import { createDroneShowIntro } from './components/DroneShowIntro';
-import { createEntranceWindow } from './components/EntranceWindow';
-import { createFinalBouquet } from './components/FinalBouquet';
-import { createLightboxDialog } from './components/LightboxDialog';
-import { createMemoryGarden } from './components/MemoryGarden';
-import { createMusicCorner } from './components/MusicCorner';
-import { createStoryTimeline } from './components/StoryTimeline';
 
 function initScrollReveals(): void {
   const targets = document.querySelectorAll<HTMLElement>('.reveal-on-scroll');
@@ -56,12 +47,36 @@ function mountJournal(): void {
     el.scrollIntoView({ behavior, block: 'start' });
   };
 
+  const { overlay, motionControl, enableReplayIntro } = createAmbientPetals();
+
   let birthdayWorldMounted = false;
 
-  // Strictly lock & withhold all birthday sections until 23 February arrives
-  const mountBirthdayWorld = (): void => {
+  // Before 23 February, show ONLY the timer. On 23 February, reveal the drone show and full birthday world.
+  const mountBirthdayWorld = async (): Promise<void> => {
     if (birthdayWorldMounted) return;
     birthdayWorldMounted = true;
+
+    const [
+      { createDroneShowIntro },
+      { createEntranceWindow },
+      { createBirthdayLetter },
+      { createMemoryGarden },
+      { createStoryTimeline },
+      { createAdmireNotes },
+      { createMusicCorner },
+      { createFinalBouquet },
+      { createLightboxDialog },
+    ] = await Promise.all([
+      import('./components/DroneShowIntro'),
+      import('./components/EntranceWindow'),
+      import('./components/BirthdayLetter'),
+      import('./components/MemoryGarden'),
+      import('./components/StoryTimeline'),
+      import('./components/AdmireNotes'),
+      import('./components/MusicCorner'),
+      import('./components/FinalBouquet'),
+      import('./components/LightboxDialog'),
+    ]);
 
     const lightbox = createLightboxDialog();
 
@@ -86,34 +101,40 @@ function mountJournal(): void {
     main.append(letter, gallery, timeline, admire, music);
     pageShell.append(entrance, main, finale, lightbox.element);
     initScrollReveals();
-  };
 
-  const countdown = createBirthdayCountdown(mountBirthdayWorld, () => {
-    scrollToTarget('#entrance');
-  });
+    const setBackgroundInert = (isInert: boolean): void => {
+      pageShell.inert = isInert;
+    };
 
-  const setBackgroundInert = (isInert: boolean): void => {
-    pageShell.inert = isInert;
-  };
+    const droneIntro = createDroneShowIntro(() => {
+      setBackgroundInert(false);
+      entrance.tabIndex = -1;
+      entrance.focus({ preventScroll: true });
+    });
 
-  const droneIntro = createDroneShowIntro(() => {
-    setBackgroundInert(false);
-    countdown.tabIndex = -1;
-    countdown.focus({ preventScroll: true });
-  });
+    root.append(droneIntro.element);
 
-  const { overlay, motionControl } = createAmbientPetals(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    enableReplayIntro(() => {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      setBackgroundInert(true);
+      droneIntro.play();
+    });
+
     setBackgroundInert(true);
     droneIntro.play();
-  });
+  };
+
+  const countdown = createBirthdayCountdown(
+    () => {
+      void mountBirthdayWorld();
+    },
+    () => {
+      scrollToTarget('#entrance');
+    }
+  );
 
   pageShell.append(overlay, motionControl, countdown);
-  root.append(pageShell, droneIntro.element);
-
-  // Start the opening drone show automatically on visit / open / refresh
-  setBackgroundInert(true);
-  droneIntro.play();
+  root.append(pageShell);
 }
 
 mountJournal();

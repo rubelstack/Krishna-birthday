@@ -1,6 +1,7 @@
-export function createAmbientPetals(onReplayIntro?: () => void): {
+export function createAmbientPetals(): {
   overlay: HTMLElement;
   motionControl: HTMLElement;
+  enableReplayIntro: (onReplay: () => void) => void;
 } {
   const overlay = document.createElement('div');
   overlay.className = 'ambient-petals-layer';
@@ -43,14 +44,10 @@ export function createAmbientPetals(onReplayIntro?: () => void): {
   let paused = reduced;
 
   motionControl.innerHTML = `
-    ${
-      onReplayIntro
-        ? `<button type="button" class="ambient-motion-btn ambient-replay-btn" aria-label="Replay opening drone show">
-             <span class="ambient-replay-star" aria-hidden="true">&#10022;</span>
-             <span>Replay Intro</span>
-           </button>`
-        : ''
-    }
+    <button type="button" class="ambient-motion-btn ambient-replay-btn" aria-label="Replay opening drone show" hidden>
+      <span class="ambient-replay-star" aria-hidden="true">&#10022;</span>
+      <span>Replay Intro</span>
+    </button>
     <button type="button" class="ambient-motion-btn ambient-petals-btn" aria-label="${paused ? 'Resume gentle petals and butterflies' : 'Pause gentle petals and butterflies'}">
       <span class="ambient-motion-dot" aria-hidden="true"></span>
       <span class="ambient-motion-label">${paused ? 'Resume Petals' : 'Pause Petals'}</span>
@@ -59,10 +56,12 @@ export function createAmbientPetals(onReplayIntro?: () => void): {
 
   const btn = motionControl.querySelector<HTMLButtonElement>('.ambient-petals-btn')!;
   const label = motionControl.querySelector<HTMLElement>('.ambient-motion-label')!;
-  const replayBtn = motionControl.querySelector<HTMLButtonElement>('.ambient-replay-btn');
-  if (replayBtn && onReplayIntro) {
-    replayBtn.addEventListener('click', onReplayIntro);
-  }
+  const replayBtn = motionControl.querySelector<HTMLButtonElement>('.ambient-replay-btn')!;
+  let replayHandler: (() => void) | null = null;
+
+  replayBtn.addEventListener('click', () => {
+    replayHandler?.();
+  });
 
   const syncPaused = (): void => {
     document.documentElement.toggleAttribute('data-ambient-paused', paused);
@@ -80,5 +79,12 @@ export function createAmbientPetals(onReplayIntro?: () => void): {
     syncPaused();
   });
 
-  return { overlay, motionControl };
+  return {
+    overlay,
+    motionControl,
+    enableReplayIntro: (onReplay: () => void) => {
+      replayHandler = onReplay;
+      replayBtn.hidden = false;
+    },
+  };
 }
